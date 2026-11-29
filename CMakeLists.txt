@@ -6,7 +6,7 @@
 #
 
 cmake_minimum_required(VERSION 3.14)
-project(eiskaltdcpp-py VERSION 2.6.0.0 LANGUAGES CXX)
+project(eiskaltdcpp-py VERSION 2.6.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -172,8 +172,8 @@ if(NOT EISKALTDCPP_FOUND)
 
     FetchContent_Declare(eiskaltdcpp
         GIT_REPOSITORY https://github.com/transfix/eiskaltdcpp.git
-        # Pinned to the v2.6.0 release tag (full SHA for reproducible clones)
-        GIT_TAG        e3e4a9f37a191b1b11c1c621ba61b17e6bf982e9
+        # Pinned to the v2.6.3 release tag (full SHA for reproducible clones)
+        GIT_TAG        9e1dec453bc70df0e602d17cec4dac74b502ba5c
     )
 
     # Disable everything except the core library
