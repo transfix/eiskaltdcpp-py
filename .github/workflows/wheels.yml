@@ -148,6 +148,7 @@ jobs:
           # (real bash) and exposed via stable symlinks under $HOME/.gccwrap.
           CIBW_ENVIRONMENT_MACOS: >
             MACOSX_DEPLOYMENT_TARGET="15.0"
+            no_proxy="*" NO_PROXY="*"
             CPATH="$(brew --prefix)/include"
             LIBRARY_PATH="$(brew --prefix)/lib"
             CMAKE_ARGS="-DUSE_SYSTEM_EISKALTDCPP=OFF
