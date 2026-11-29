@@ -1,43 +1,37 @@
 schema_version: 1
 recipe:
   name: eiskaltdcpp-py-cp311
-  upstream_version: "2.6.0"
-  cvc_revision: 3
+  upstream_version: "2.6.3"
+  cvc_revision: 1
   maintainer: "cy-pca"
   maintainer_url: "https://github.com/transfix/eiskaltdcpp-py"
   homepage: https://github.com/transfix/eiskaltdcpp-py
   license: GPL-3.0-or-later
   tags: [python, networking, p2p, direct-connect]
   description: >-
-    eiskaltdcpp-py 2.6.0 for CPython 3.11 (cp311): the SWIG bindings for libeiskaltdcpp (the
+    eiskaltdcpp-py 2.6.3 for CPython 3.11 (cp311): the SWIG bindings for libeiskaltdcpp (the
     transfix fork), importable as `eiskaltdcpp`, with the `eispy` command and
     `eiskaltdcpp-interop`, a headless client driven by JSON lines on stdin and stdout for interop
     tests (its contract: share/doc/eiskaltdcpp-py-cp311/eiskaltdcpp-interop.md). Built from source
     against cvcpkg's eiskaltdcpp, which it loads from the same prefix (no vendored copy of the
     core). The optional FastAPI server (`eiskaltdcpp-api`, the [api] extra) is not wired up.
 
-# Upstream source: this repository (transfix/eiskaltdcpp-py), tag v2.6.0 (b7ec07c, 2026-07-03).
-# A recipe cannot pin the commit it is committed in, so it pins the release's commit. The
-# bindings build against cvcpkg's eiskaltdcpp 2.6.2 (transfix/eiskaltdcpp v2.6.2: the v2.6.0 core
-# this release pins, plus the daemon stop fix and build fixes; the library's ABI is unchanged), not
-# a copy of their own. master is the same code plus README and CI changes.
-#
-# patches/0001 is master's eiskaltdcpp-interop commit (transfix/eiskaltdcpp-py#17), limited to what
-# the package ships: python/eiskaltdcpp/interop.py, its entry point, docs/eiskaltdcpp-interop.md,
-# and the SWIG typedef the driver needs to queue downloads by hash. The next tag includes it;
-# then pin that tag and drop the patch.
+# Upstream source: this repository (transfix/eiskaltdcpp-py), tag v2.6.3 (db4ace9, 2026-11-28):
+# v2.6.0 plus eiskaltdcpp-interop (#17), on eiskaltdcpp core v2.6.3. A recipe cannot pin the
+# commit it is committed in, so it pins the release's commit. The bindings build against
+# cvcpkg's eiskaltdcpp 2.6.3 (transfix/eiskaltdcpp v2.6.3, the core this release pins), not a
+# copy of their own.
 source:
   type: tarball
-  url: https://github.com/transfix/eiskaltdcpp-py/archive/b7ec07c96b3ec8136a54d69a16159794f22fdbeb.tar.gz
-  sha256: "d516e618bb80c06fb2a1fd389f476fd41cb9bde4c8d310ad406899b6808c90a7"
+  url: https://github.com/transfix/eiskaltdcpp-py/archive/db4ace9c10f415bb2327e56feb84d215d338492d.tar.gz
+  sha256: "e1775d57e1a7454ee7ba4e20e910a92c1dc2fa16d5d642661c6e38df1f0d0ec4"
   strip_components: 1
 
 python:
   interpreter: python311
   abi: cp311
 
-patches:
-  - patches/0001-eiskaltdcpp-interop.patch
+patches: []
 
 depends:
   build:
@@ -52,7 +46,7 @@ depends:
     - name: python311
     # The core library and headers it compiles and links against, the same build.
     - name: eiskaltdcpp
-      version: "==2.6.2"
+      version: "==2.6.3"
     - name: click-cp311
   host_tools:
     - python311
@@ -69,7 +63,7 @@ build:
 package:
   files:
     - lib/python3.11/site-packages/eiskaltdcpp/
-    - lib/python3.11/site-packages/eiskaltdcpp_py-2.6.0.0.dist-info/
+    - lib/python3.11/site-packages/eiskaltdcpp_py-2.6.3.0.dist-info/
     - bin/eispy
     - bin/eiskaltdcpp-interop
     - share/doc/eiskaltdcpp-py-cp311/eiskaltdcpp-interop.md

@@ -21,7 +21,7 @@ import sys
 import eiskaltdcpp
 from eiskaltdcpp import DCClient
 
-assert eiskaltdcpp.__version__.startswith("2.6.0"), eiskaltdcpp.__version__
+assert eiskaltdcpp.__version__.startswith("2.6.3"), eiskaltdcpp.__version__
 c = DCClient(sys.argv[1])
 assert c.initialize(), "the core did not initialize"
 c.set_setting("Nick", "cvcpkg-smoke")
