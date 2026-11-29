@@ -147,7 +147,7 @@ jobs:
           # highest-versioned GCC is therefore resolved in CIBW_BEFORE_ALL_MACOS
           # (real bash) and exposed via stable symlinks under $HOME/.gccwrap.
           CIBW_ENVIRONMENT_MACOS: >
-            MACOSX_DEPLOYMENT_TARGET="14.0"
+            MACOSX_DEPLOYMENT_TARGET="15.0"
             CPATH="$(brew --prefix)/include"
             LIBRARY_PATH="$(brew --prefix)/lib"
             CMAKE_ARGS="-DUSE_SYSTEM_EISKALTDCPP=OFF
