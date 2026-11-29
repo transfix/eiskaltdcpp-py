@@ -46,7 +46,7 @@ jobs:
             runner: windows-latest
           - os: macos
             arch: arm64
-            runner: macos-14
+            runner: macos-15
 
     steps:
       - uses: actions/checkout@v4
