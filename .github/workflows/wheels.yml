@@ -28,6 +28,8 @@ env:
   # If the matching SDK asset is missing, the build falls back to compiling
   # the core from source via FetchContent (see CMakeLists.txt).
   EISKALTDCPP_CORE_TAG: v2.6.3
+  CRASH_FULL_RUNS: 12
+  CRASH_NATIVE_RUNS: 40
 
 jobs:
   # ─── Build wheels ───────────────────────────────────────────────
@@ -38,12 +40,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: linux
-            arch: x86_64
-            runner: ubuntu-24.04
-          - os: windows
-            arch: AMD64
-            runner: windows-latest
           - os: macos
             arch: arm64
             runner: macos-15
@@ -83,7 +79,7 @@ jobs:
         run: python -m cibuildwheel --output-dir wheelhouse
         env:
           # ── Build matrix ────────────────────────────────────────
-          CIBW_BUILD: "cp310-* cp311-* cp312-* cp313-*"
+          CIBW_BUILD: "cp312-*"
           CIBW_SKIP: "*-musllinux_* *-win32 *-manylinux_i686"
           CIBW_ARCHS_LINUX: x86_64
           CIBW_ARCHS_WINDOWS: AMD64
@@ -170,8 +166,21 @@ jobs:
           # root on sys.path so `from tests.test_websocket import ...` resolves
           # on every platform without relying on the working directory.
           CIBW_TEST_COMMAND: >
-            python -m pytest {project}/tests/ -v --tb=short
-            --ignore={project}/tests/test_integration.py
+            bash {project}/.github/scripts/macos-crash-loop.sh {project} ${{ env.CRASH_FULL_RUNS }} ${{ env.CRASH_NATIVE_RUNS }}
+
+      - name: Collect crash reports
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p crash-loop/reports
+          cp ~/Library/Logs/DiagnosticReports/* /Library/Logs/DiagnosticReports/* crash-loop/reports/ 2>/dev/null || true
+          ls -la crash-loop/reports
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crash-loop-${{ github.run_attempt }}
+          path: crash-loop/
 
       - name: Compute artifact name
         id: artifact
