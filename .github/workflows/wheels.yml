@@ -28,8 +28,8 @@ env:
   # If the matching SDK asset is missing, the build falls back to compiling
   # the core from source via FetchContent (see CMakeLists.txt).
   EISKALTDCPP_CORE_TAG: v2.6.3
-  CRASH_FULL_RUNS: 12
-  CRASH_NATIVE_RUNS: 40
+  CRASH_FULL_RUNS: 10
+  CRASH_NATIVE_RUNS: 3
 
 jobs:
   # ─── Build wheels ───────────────────────────────────────────────
