@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Debug only: loop the test suite to catch intermittent native crashes.
-# usage: macos-crash-loop.sh <project> <full-runs> <gmalloc-runs>
+# usage: macos-crash-loop.sh <project> <plain-runs> <gmalloc-runs> <scribble-runs>
 set -u
-PROJECT="$1"; FULL="${2:-10}"; GM="${3:-3}"
+PROJECT="$1"; FULL="${2:-10}"; GM="${3:-3}"; SCR="${4:-5}"
 OUT="$PROJECT/crash-loop"; mkdir -p "$OUT"
 python -c 'import sys, platform; print(sys.version, platform.platform())'
 echo "=== images"
@@ -39,8 +39,11 @@ for i in $(seq 1 "$GM"); do
   DYLD_INSERT_LIBRARIES=/usr/lib/libgmalloc.dylib MALLOC_PROTECT_BEFORE=1 \
     run "gmalloc-$i" --capture=sys "${ALL[@]}"
 done
-for i in $(seq 1 "$FULL"); do
+for i in $(seq 1 "$SCR"); do
   MallocScribble=1 MallocGuardEdges=1 run "scribble-$i" --capture=sys "${ALL[@]}"
+done
+for i in $(seq 1 "$FULL"); do
+  run "plain-$i" "${ALL[@]}"
 done
 echo "crash-loop: $fails of $total runs failed"
 [ $fails -eq 0 ]

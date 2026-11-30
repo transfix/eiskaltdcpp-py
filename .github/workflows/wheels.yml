@@ -29,7 +29,8 @@ env:
   # the core from source via FetchContent (see CMakeLists.txt).
   EISKALTDCPP_CORE_TAG: v2.6.3
   CRASH_FULL_RUNS: 10
-  CRASH_NATIVE_RUNS: 3
+  CRASH_GMALLOC_RUNS: 3
+  CRASH_SCRIBBLE_RUNS: 5
 
 jobs:
   # ─── Build wheels ───────────────────────────────────────────────
@@ -166,7 +167,7 @@ jobs:
           # root on sys.path so `from tests.test_websocket import ...` resolves
           # on every platform without relying on the working directory.
           CIBW_TEST_COMMAND: >
-            bash {project}/.github/scripts/macos-crash-loop.sh {project} ${{ env.CRASH_FULL_RUNS }} ${{ env.CRASH_NATIVE_RUNS }}
+            bash {project}/.github/scripts/macos-crash-loop.sh {project} ${{ env.CRASH_FULL_RUNS }} ${{ env.CRASH_GMALLOC_RUNS }} ${{ env.CRASH_SCRIBBLE_RUNS }}
 
       - name: Collect crash reports
         if: always()
