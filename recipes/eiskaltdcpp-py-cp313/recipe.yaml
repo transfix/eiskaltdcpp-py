@@ -16,9 +16,12 @@ recipe:
     against cvcpkg's eiskaltdcpp, which it loads from the same prefix (no vendored copy of the
     core). The optional FastAPI server (`eiskaltdcpp-api`, the [api] extra) is not wired up.
 
-# Upstream source: this repository (transfix/eiskaltdcpp-py), tag v2.6.3 (db4ace9, 2026-11-28):
-# v2.6.0 plus eiskaltdcpp-interop (#17), on eiskaltdcpp core v2.6.3. A recipe cannot pin the
-# commit it is committed in, so it pins the release's commit. The bindings build against
+# Upstream source: this repository (transfix/eiskaltdcpp-py), release 2.6.3: its version bump
+# db4ace9 (#18, 2026-11-28), v2.6.0 plus eiskaltdcpp-interop (#17), on eiskaltdcpp core v2.6.3.
+# The v2.6.3 tag was then moved to a992cf5, which only adds the wheel build fixes (#20, #22:
+# macos-15, a macOS 15.0 target, no_proxy for the tests) and these recipes (#19), so db4ace9's
+# package source is the tag's. A recipe cannot pin the commit
+# it is committed in, so it pins the release's commit. The bindings build against
 # cvcpkg's eiskaltdcpp 2.6.3 (transfix/eiskaltdcpp v2.6.3, the core this release pins), not a
 # copy of their own.
 source:
