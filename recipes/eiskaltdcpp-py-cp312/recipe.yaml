@@ -1,7 +1,7 @@
 schema_version: 1
 recipe:
   name: eiskaltdcpp-py-cp312
-  upstream_version: "2.6.3"
+  upstream_version: "2.6.4"
   cvc_revision: 1
   maintainer: "cy-pca"
   maintainer_url: "https://github.com/transfix/eiskaltdcpp-py"
@@ -9,25 +9,22 @@ recipe:
   license: GPL-3.0-or-later
   tags: [python, networking, p2p, direct-connect]
   description: >-
-    eiskaltdcpp-py 2.6.3 for CPython 3.12 (cp312): the SWIG bindings for libeiskaltdcpp (the
+    eiskaltdcpp-py 2.6.4 for CPython 3.12 (cp312): the SWIG bindings for libeiskaltdcpp (the
     transfix fork), importable as `eiskaltdcpp`, with the `eispy` command and
     `eiskaltdcpp-interop`, a headless client driven by JSON lines on stdin and stdout for interop
     tests (its contract: share/doc/eiskaltdcpp-py-cp312/eiskaltdcpp-interop.md). Built from source
     against cvcpkg's eiskaltdcpp, which it loads from the same prefix (no vendored copy of the
     core). The optional FastAPI server (`eiskaltdcpp-api`, the [api] extra) is not wired up.
 
-# Upstream source: this repository (transfix/eiskaltdcpp-py), release 2.6.3: its version bump
-# db4ace9 (#18, 2026-11-28), v2.6.0 plus eiskaltdcpp-interop (#17), on eiskaltdcpp core v2.6.3.
-# The v2.6.3 tag was then moved to a992cf5, which only adds the wheel build fixes (#20, #22:
-# macos-15, a macOS 15.0 target, no_proxy for the tests) and these recipes (#19), so db4ace9's
-# package source is the tag's. A recipe cannot pin the commit
-# it is committed in, so it pins the release's commit. The bindings build against
-# cvcpkg's eiskaltdcpp 2.6.3 (transfix/eiskaltdcpp v2.6.3, the core this release pins), not a
+# Upstream source: this repository (transfix/eiskaltdcpp-py), tag v2.6.4 (444106d, 2026-11-30):
+# v2.6.3 plus the bridge's ABI-flag fix (#23), on eiskaltdcpp core v2.6.4. A recipe cannot pin
+# the commit it is committed in, so it pins the release's commit. The bindings build against
+# cvcpkg's eiskaltdcpp 2.6.4 (transfix/eiskaltdcpp v2.6.4, the core this release pins), not a
 # copy of their own.
 source:
   type: tarball
-  url: https://github.com/transfix/eiskaltdcpp-py/archive/db4ace9c10f415bb2327e56feb84d215d338492d.tar.gz
-  sha256: "e1775d57e1a7454ee7ba4e20e910a92c1dc2fa16d5d642661c6e38df1f0d0ec4"
+  url: https://github.com/transfix/eiskaltdcpp-py/archive/444106d12742a9acbfb4278304b8a4b4dbb7f6c0.tar.gz
+  sha256: "aa36412058ac049925bc9daa8356d768b781c02a65e6ea77ac404a9f99b6f13d"
   strip_components: 1
 
 python:
@@ -49,7 +46,7 @@ depends:
     - name: python312
     # The core library and headers it compiles and links against, the same build.
     - name: eiskaltdcpp
-      version: "==2.6.3"
+      version: "==2.6.4"
     - name: click-cp312
   host_tools:
     - python312
@@ -66,7 +63,7 @@ build:
 package:
   files:
     - lib/python3.12/site-packages/eiskaltdcpp/
-    - lib/python3.12/site-packages/eiskaltdcpp_py-2.6.3.0.dist-info/
+    - lib/python3.12/site-packages/eiskaltdcpp_py-2.6.4.0.dist-info/
     - bin/eispy
     - bin/eiskaltdcpp-interop
     - share/doc/eiskaltdcpp-py-cp312/eiskaltdcpp-interop.md

@@ -13,7 +13,7 @@ name: cvcpkg recipes
 # refuses one built on a newer glibc (24.04 has 2.39).
 #
 # The eiskaltdcpp core recipe lives in transfix/eiskaltdcpp (recipes/eiskaltdcpp). Until
-# cvcpkg.org has eiskaltdcpp 2.6.3, install-deps builds it from that recipe at
+# cvcpkg.org has eiskaltdcpp 2.6.4, install-deps builds it from that recipe at
 # EISKALTDCPP_RECIPE_REF, overlaid with --recipes-dir; once cvcpkg.org has it the overlay is
 # unused and can go.
 #
@@ -44,8 +44,8 @@ permissions:
   contents: read
 
 env:
-  # transfix/eiskaltdcpp with recipes/eiskaltdcpp at 2.6.3 (transfix/eiskaltdcpp#16).
-  EISKALTDCPP_RECIPE_REF: cb0293d80a25d9e5c5cf353773c3eb232392d5ee
+  # transfix/eiskaltdcpp with recipes/eiskaltdcpp at 2.6.4 (transfix/eiskaltdcpp#18).
+  EISKALTDCPP_RECIPE_REF: d78db2ef4abedab659f5e0c99e62b97f49cf6279
   # The hub the interop check runs against (cy-pca/sublevels, public).
   SUBLEVELS_REF: main
   CC: gcc-12
@@ -90,7 +90,7 @@ jobs:
             --recipes-dir .eiskaltdcpp-recipe/recipes --recipes-dir recipes \
             --prefix "$RUNNER_TEMP/prefix" --config release --link shared --output-dir dist
           ls -l dist/
-          ls "dist/eiskaltdcpp-py-${{ matrix.abi }}-2.6.3+cvc."*-linux-x86_64-release-shared.tar.gz
+          ls "dist/eiskaltdcpp-py-${{ matrix.abi }}-2.6.4+cvc."*-linux-x86_64-release-shared.tar.gz
       - name: NMDC hub (cy-pca/sublevels)
         if: matrix.abi == 'cp312'
         uses: actions/checkout@v4
