@@ -141,6 +141,61 @@ static void startupCallback(void*, const std::string& msg) {
 }
 
 // =========================================================================
+// Core ABI check
+// =========================================================================
+// libeiskaltdcpp's public classes change layout with LUA_SCRIPT, WITH_DHT
+// and WITH_NMDCPB: DCContext gains a member per flag and User's flag bits
+// shift.  A bridge compiled without a flag the library was built with sees
+// a smaller DCContext, so the one initializeMinimal() allocates is overrun
+// by the core's constructor.  Probe the loaded library for one exported
+// symbol per flag and refuse to start instead of corrupting the heap.  Only
+// "library has it, bridge does not" is checked: an absent symbol may just
+// be hidden, a present one is proof.
+
+static void checkCoreAbi() {
+#ifndef _WIN32
+    using startup_t = std::unique_ptr<DCContext> (*)(
+        void (*)(void*, const std::string&), void*);
+    Dl_info info{};
+    startup_t startupFn = &dcpp::startup;
+    if (!dladdr(reinterpret_cast<void*>(startupFn), &info) || !info.dli_fname)
+        return;
+    void* core = dlopen(info.dli_fname, RTLD_LAZY | RTLD_NOLOAD);
+    if (!core)
+        return;
+
+    // {flag, a symbol only a core built with that flag exports}
+    std::vector<std::pair<const char*, const char*>> probes;
+#ifndef LUA_SCRIPT
+    probes.emplace_back("LUA_SCRIPT", "_ZN4dcpp14ScriptInstance1LE");
+#endif
+#ifndef WITH_DHT
+    probes.emplace_back("WITH_DHT", "_ZTIN3dht3DHTE");
+#endif
+#ifndef WITH_NMDCPB
+    probes.emplace_back("WITH_NMDCPB", "_ZN4dcpp12E2EPMManagerD2Ev");
+#endif
+
+    std::string missing;
+    for (const auto& [flag, symbol] : probes) {
+        if (dlsym(core, symbol)) {
+            if (!missing.empty()) missing += ", ";
+            missing += flag;
+        }
+    }
+    dlclose(core);
+
+    if (!missing.empty()) {
+        throw std::runtime_error(
+            std::string("libeiskaltdcpp (") + info.dli_fname +
+            ") was built with " + missing +
+            " but these bindings were not; rebuild eiskaltdcpp-py against "
+            "this core so both agree on the class layout");
+    }
+#endif
+}
+
+// =========================================================================
 // Global dcpp lifecycle — permanent singleton
 // =========================================================================
 // The dcpp library uses pervasive global state (Util paths, static
@@ -272,6 +327,8 @@ bool EisPyContext::initialize(const std::string& configDir) {
         return true;
     }
 
+    checkCoreAbi();
+
     std::lock_guard<std::mutex> lock(m_mutex);
 
     std::string cfgDir = resolveConfigDir(configDir);
@@ -331,6 +388,8 @@ bool EisPyContext::initializeMinimal(const std::string& configDir) {
     if (m_initialized.load()) {
         return true;
     }
+
+    checkCoreAbi();
 
     std::lock_guard<std::mutex> lock(m_mutex);
 

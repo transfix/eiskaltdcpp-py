@@ -165,6 +165,44 @@ if(EISKALTDCPP_INCLUDE_DIR AND EISKALTDCPP_LIBRARY)
         set(EISKALTDCPP_HAS_LUA FALSE)
         set(EISKALTDCPP_HAS_DHT FALSE)
     endif()
+
+    # Neither the SDK archive nor an installed core ships the dht/ headers, so
+    # the header check above misses a core built WITH_DHT. The bridge then sees
+    # a smaller DCContext than the library (no dht_ member) and shifted User
+    # flag bits; initializeMinimal()'s DCContext allocation is overrun by 8
+    # bytes, which corrupts the macOS nano heap. Prefer the flags the core
+    # recorded at build time: share/eiskaltdcpp/build-flags.txt (one define per
+    # line), else the flags= line of the SDK's eiskaltdcpp-sdk.txt.
+    get_filename_component(_edc_prefix "${EISKALTDCPP_INCLUDE_DIR}/../.." ABSOLUTE)
+    set(_edc_flags_source "")
+    if(EXISTS "${_edc_prefix}/share/eiskaltdcpp/build-flags.txt")
+        set(_edc_flags_source "${_edc_prefix}/share/eiskaltdcpp/build-flags.txt")
+        file(STRINGS "${_edc_flags_source}" _edc_flags REGEX "^[A-Za-z0-9_]+$")
+    elseif(EXISTS "${_edc_prefix}/eiskaltdcpp-sdk.txt")
+        set(_edc_flags_source "${_edc_prefix}/eiskaltdcpp-sdk.txt")
+        file(STRINGS "${_edc_flags_source}" _edc_sdk_flags REGEX "^flags=")
+        # file(STRINGS) escapes the ';' inside a line; unescape to get a list.
+        string(REGEX REPLACE "^flags=" "" _edc_sdk_flags "${_edc_sdk_flags}")
+        string(REPLACE "\\;" ";" _edc_sdk_flags "${_edc_sdk_flags}")
+        set(_edc_flags "")
+        foreach(_kv IN LISTS _edc_sdk_flags)
+            if(_kv MATCHES "^([A-Za-z0-9_]+)=(ON|1|TRUE|YES)$")
+                list(APPEND _edc_flags "${CMAKE_MATCH_1}")
+            endif()
+        endforeach()
+    endif()
+    if(_edc_flags_source)
+        message(STATUS "libeiskaltdcpp ABI flags from ${_edc_flags_source}: ${_edc_flags}")
+        if("WITH_DHT" IN_LIST _edc_flags)
+            set(EISKALTDCPP_HAS_DHT TRUE)
+        else()
+            set(EISKALTDCPP_HAS_DHT FALSE)
+        endif()
+        if("LUA_SCRIPT" IN_LIST _edc_flags AND NOT EISKALTDCPP_HAS_LUA)
+            message(FATAL_ERROR "libeiskaltdcpp was built with LUA_SCRIPT but the Lua "
+                                "headers were not found; the bindings would not match its ABI.")
+        endif()
+    endif()
 endif()
 
 if(NOT EISKALTDCPP_FOUND)
